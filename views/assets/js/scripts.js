@@ -1,14 +1,12 @@
 document.addEventListener('DOMContentLoaded', function() {
-    // Vérifie si l'élément du slider existe
     const swiperElement = document.querySelector('#lm-slider');
 
     if (swiperElement) {
-        const swiper = new Swiper('#lm-slider', {
-            // Options de base
-            loop: true, // Boucle infinie
-            speed: 1000, // Vitesse de transition
+        const slideCount = swiperElement.querySelectorAll('.swiper-slide').length;
+
+        const swiperOptions = {
+            speed: 1000,
             lazy: true,
-            // Pagination (les points)
             pagination: {
                 el: ".swiper-pagination",
                 dynamicBullets: true,
@@ -19,17 +17,13 @@ document.addEventListener('DOMContentLoaded', function() {
             },
             mousewheel: false,
             spaceBetween: 20,
-            // Navigation (les flèches)
-            // navigation: {
-            //     nextEl: '.swiper-button-next',
-            //     prevEl: '.swiper-button-prev',
-            // },
+            autoplay: {
+                delay: 5000,
+                disableOnInteraction: false,
+            },
+            loop: slideCount > 2
+        };
 
-            // Autoplay (défilement automatique)
-            // autoplay: {
-            //     delay: 5000, // 5 secondes par slide
-            //     disableOnInteraction: false, // Continue après une interaction utilisateur
-            // },
-        });
+        new Swiper('#lm-slider', swiperOptions);
     }
 });
