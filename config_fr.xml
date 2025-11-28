@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<module>
+    <name>lm_homeslider</name>
+    <displayName><![CDATA[LM - Home Slider]]></displayName>
+    <version><![CDATA[1.0.0]]></version>
+    <description><![CDATA[Display a slider on the home page.]]></description>
+    <author><![CDATA[Lo&iuml;c Martin]]></author>
+    <tab><![CDATA[advertising_marketing]]></tab>
+    <is_configurable>1</is_configurable>
+    <need_instance>0</need_instance>
+</module>

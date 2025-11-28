@@ -1,0 +1,156 @@
+
+#lm-slider {
+    border-radius: 20px;
+}
+
+#lm-slider .buttons-wrap .button {
+    background-color: white;
+    color: black;
+    font-weight: 500;
+    border-radius: 14px;
+    padding: 1.2rem 2.3rem;
+    display: flex;
+    width: fit-content;
+}
+
+.button-wrap {
+    display: flex;
+}
+/* Le swiper-slide doit prendre toute la hauteur de son contenu */
+.swiper-slide {
+    height: auto !important; 
+}
+
+/* --- 2. Disposition en GRILLE (Desktop/Tablet) --- */
+.slide-grid-layout {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr; /* Exemple d'une grille 1/4 1/2 1/4 */
+    gap: 10px; /* Espacement entre les colonnes */
+    align-items: stretch; /* Les colonnes s'étirent en hauteur */
+    /* padding: 40px; Marge intérieure */
+    height: 500px;
+}
+
+.slide-col {
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    overflow: hidden;
+}
+/* Les images doivent remplir leur colonne */
+.slide-col-img--i img,
+.slide-col-img--ii img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Assure que l'image couvre l'espace sans déformation */
+}
+
+/* --- 3. Style du Contenu Textuel --- */
+.slide-col-description {
+    /* Centrage du contenu verticalement */
+    justify-content: end;
+    text-align: left;
+    padding: 40px;
+    gap:20px;
+}
+
+.description-wrap {
+    /* Limitez la largeur du texte pour la lisibilité si besoin */
+    /* max-width: 400px; */
+    /* margin: 0 auto; */
+}
+
+.badge {
+    text-transform: uppercase;
+    font-size: 14px;
+    font-weight: bold;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.slide-heading {
+    font-size: 48px;
+    margin-bottom: 15px;
+}
+
+.buttons-wrap a {
+    margin-right: 15px;
+}
+
+
+
+/* --- CAS 3 : AUCUNE IMAGE (Uniquement description) --- */
+.slide-grid-layout.--no-images {
+    display: grid;
+    /* Une seule colonne pour le contenu */
+    grid-template-columns: 1fr; 
+    gap: 0;
+    
+    /* Assurez-vous d'avoir une hauteur définie pour le slider complet
+       si vous n'avez pas d'images pour le forcer. */
+    min-height: 400px; 
+}
+
+/* Force la colonne de description à prendre toute la largeur */
+.slide-grid-layout.--no-images .slide-col-description {
+    /* Utilisation de la propriété de grille pour étendre */
+    grid-column: 1 / -1; 
+    
+    /* Centrage du contenu si nécessaire */
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+/* --- Rappel des autres cas --- */
+.slide-grid-layout.--two-images {
+    grid-template-columns: 1fr 2fr 1fr; 
+    gap: 20px;
+}
+
+.slide-grid-layout.--one-image {
+    grid-template-columns: 1.5fr 2.5fr; 
+    gap: 20px;
+}
+
+/* --- 4. Responsive (Mobile) --- */
+@media (max-width: 992px) {
+    .slide-grid-layout  {
+        /* Empile les éléments en colonne sur mobile */
+        grid-template-columns: 1fr !important;
+        gap: 20px;
+        /* padding: 20px; */
+    }
+    
+    /* Cache l'une des images sur mobile pour gagner de la place */
+    .slide-col-img--ii, .slide-col-img--i {
+        display: none; 
+    }
+}
+
+/* --- CAS 1 IMAGE (Image de gauche) --- */
+.slide-grid-layout.--one-image-left {
+    /* Grille de 2 colonnes: Image 1 (1.5fr) + Description (2.5fr) */
+    grid-template-columns: 1.5fr 2.5fr; 
+    gap: 20px;
+}
+/* La description prend l'espace 2 */
+.slide-grid-layout.--one-image-left .slide-col-description {
+    grid-column: 2;
+}
+
+
+/* --- CAS 1 IMAGE (Image de droite) --- */
+.slide-grid-layout.--one-image-right {
+    /* Grille de 2 colonnes: Description (2.5fr) + Image 2 (1.5fr) */
+    grid-template-columns: 2.5fr 1.5fr; 
+    gap: 20px;
+}
+/* La description prend l'espace 1 */
+.slide-grid-layout.--one-image-right .slide-col-description {
+    grid-column: 1;
+}
+/* L'image 2 prend l'espace 2 */
+.slide-grid-layout.--one-image-right .slide-col-img--ii {
+    grid-column: 2;
+}
