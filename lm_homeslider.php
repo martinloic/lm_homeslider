@@ -63,8 +63,10 @@ class lm_homeslider extends Module {
             `active` TINYINT(1) UNSIGNED NOT NULL DEFAULT \'1\',
             `image_1` VARCHAR(255) NULL,
             `image_2` VARCHAR(255) NULL,
+            `image_3` VARCHAR(255) NULL,
             `background_color` VARCHAR(255) NULL,
             `cta_color` VARCHAR(255) NULL,
+            `cta_background_color` VARCHAR(255) NULL,
             `text_color` VARCHAR(255) NULL,
             `url` VARCHAR(255) NULL,
             `date_start` DATETIME NULL,
@@ -72,6 +74,7 @@ class lm_homeslider extends Module {
             `groups_id` VARCHAR(255) NULL,
             PRIMARY KEY (`id_lm_homeslider_slide`)
             ) ENGINE='._MYSQL_ENGINE_.' DEFAULT CHARSET=utf8;';
+            // TODO : add new middle_image, cta_background_color
 
         $sql .= 'CREATE TABLE IF NOT EXISTS `'._DB_PREFIX_.'lm_homeslider_slide_lang` (
             `id_lm_homeslider_slide` INT(10) UNSIGNED NOT NULL,
@@ -166,6 +169,9 @@ class lm_homeslider extends Module {
             if (!empty($slide['image_2'])) {
                 $slide['image_url_2'] = $this->_path . 'views/img/' . $slide['image_2'];
             }
+            if (!empty($slide['image_3'])) {
+                $slide['image_url_3'] = $this->_path . 'views/img/' . $slide['image_3'];
+            }
         }
         unset($slide);
 
@@ -184,7 +190,7 @@ class lm_homeslider extends Module {
         $output = '';
 
         // 1. Traitement des formulaires (ajout, modification, suppression)
-        if (Tools::isSubmit('submitSlide') || Tools::isSubmit('delete'.$this->name) || Tools::isSubmit('statusSlide') || Tools::isSubmit('updatePosition') || Tools::isSubmit('delete_image_1') || Tools::isSubmit('delete_image_2')) {
+        if (Tools::isSubmit('submitSlide') || Tools::isSubmit('delete'.$this->name) || Tools::isSubmit('statusSlide') || Tools::isSubmit('updatePosition') || Tools::isSubmit('delete_image_1') || Tools::isSubmit('delete_image_2') || Tools::isSubmit('delete_image_3')) {
             $output .= $this->postProcess();
         }
         
@@ -229,6 +235,17 @@ class lm_homeslider extends Module {
                     Tools::redirectAdmin(AdminController::$currentIndex.'&configure='.$this->name.'&token='.Tools::getAdminTokenLite('AdminModules').'&id_lm_homeslider_slide='.$id_slide.'&update'.$this->name);
                 }
             }
+
+            if (Tools::isSubmit('delete_image_3')) {
+                if (!empty($slide->image_3)) {
+                    @unlink($this->config_images_path . $slide->image_3);
+                    $slide->image_3 = '';
+                    $slide->update(); // Sauvegarder l'objet pour vider le champ DB
+                    $output .= $this->displayConfirmation($this->l('Image 3 deleted successfully.'));
+                    // Rediriger pour nettoyer l'URL et rafraîchir le formulaire
+                    Tools::redirectAdmin(AdminController::$currentIndex.'&configure='.$this->name.'&token='.Tools::getAdminTokenLite('AdminModules').'&id_lm_homeslider_slide='.$id_slide.'&update'.$this->name);
+                }
+            }
         }
 
         /**
@@ -238,13 +255,14 @@ class lm_homeslider extends Module {
             $slide = new Slide($id_slide);
 
             if (Validate::isLoadedObject($slide)) {
-
-                // Suppression des fichiers
                 if (!empty($slide->image_1))
                     @unlink($this->config_images_path . $slide->image_1);
 
                 if (!empty($slide->image_2))
                     @unlink($this->config_images_path . $slide->image_2);
+
+                if (!empty($slide->image_3))
+                    @unlink($this->config_images_path . $slide->image_3);
 
                 if ($slide->delete()) {
 
@@ -309,6 +327,7 @@ class lm_homeslider extends Module {
             $slide->position = (int)Tools::getValue('position');
             $slide->background_color = Tools::getValue('background_color');
             $slide->cta_color = Tools::getValue('cta_color');
+            $slide->cta_background_color = Tools::getValue('cta_background_color');
             $slide->text_color = Tools::getValue('text_color');
             $slide->date_start = Tools::getValue('date_start');
             $slide->date_end = Tools::getValue('date_end');
@@ -344,6 +363,7 @@ class lm_homeslider extends Module {
             $allowed = ['jpg','jpeg','png','gif','webp'];
             $this->handleImageUpload($slide, 'image_1', $allowed);
             $this->handleImageUpload($slide, 'image_2', $allowed);
+            $this->handleImageUpload($slide, 'image_3', $allowed);
 
             if ($slide->id) {
                 // UPDATE
@@ -566,7 +586,14 @@ class lm_homeslider extends Module {
                   'type' => 'color',
                   'label' => $this->l('Call to Action Button Color'),
                   'name' => 'cta_color',
-                  'desc' => $this->l('Optional background color for the central button column (e.g., #FFFFFF).'),
+                  'desc' => $this->l('Optional text color for the cta button (e.g., #FFFFFF).'),
+                  'validation' => 'isColor', // Validation standard pour le code hexadécimal
+                ],
+                [
+                  'type' => 'color',
+                  'label' => $this->l('Call to Action background color'),
+                  'name' => 'cta_background_color',
+                  'desc' => $this->l('Optional background color for the cta button (e.g., #FFFFFF).'),
                   'validation' => 'isColor', // Validation standard pour le code hexadécimal
                 ],
                 [
@@ -621,12 +648,21 @@ class lm_homeslider extends Module {
                 ],
                 [
                     'type' => 'file',
-                    'label' => $this->l('Right Image (Optional)'),
+                    'label' => $this->l('Middle Image (Optional)'),
                     'name' => 'image_2',
                     'desc' => $this->l('Optional second image'),
                     'display_image' => true,
                     'image' => $slide->image_2 ? '<img src="'.$this->_path.'views/img/'.$slide->image_2.'" style="width: 200px;" /><br/>' : '',
                     'delete_url' => $id_slide ? AdminController::$currentIndex.'&configure='.$this->name.'&token='.Tools::getAdminTokenLite('AdminModules').'&id_lm_homeslider_slide='.$id_slide.'&delete_image_2=1' : '',
+                ],
+                [
+                    'type' => 'file',
+                    'label' => $this->l('Right Image (Optional)'),
+                    'name' => 'image_3',
+                    'desc' => $this->l('Optional third image'),
+                    'display_image' => true,
+                    'image' => $slide->image_3 ? '<img src="'.$this->_path.'views/img/'.$slide->image_3.'" style="width: 200px;" /><br/>' : '',
+                    'delete_url' => $id_slide ? AdminController::$currentIndex.'&configure='.$this->name.'&token='.Tools::getAdminTokenLite('AdminModules').'&id_lm_homeslider_slide='.$id_slide.'&delete_image_3=1' : '',
                 ],
             ],
             'submit' => [
@@ -666,9 +702,11 @@ class lm_homeslider extends Module {
         $fields_value['active'] = $slide->active;
         $fields_value['image_1'] = $slide->image_1;
         $fields_value['image_2'] = $slide->image_2;
+        $fields_value['image_3'] = $slide->image_3;
         $fields_value['position'] = isset($slide->position) ? $slide->position : 0;
         $fields_value['background_color'] = $slide->background_color;
         $fields_value['cta_color'] = $slide->cta_color;
+        $fields_value['cta_background_color'] = $slide->cta_background_color;
         $fields_value['text_color'] = $slide->text_color;
 
         $fields_value['title'] = [];
